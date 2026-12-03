@@ -3,11 +3,11 @@
 .env.local
 
 # API tokens and keys
-#tokens.json
-#accounts.json
+tokens.json
+accounts.json
 
 # Database files
-#spending.db
+spending.db
 *.db
 *.sqlite
 *.sqlite3
@@ -55,4 +55,4 @@ htmlcov/
 # Build
 dist/
 build/
-*.egg-info/tokens.json
+*.egg-info/
