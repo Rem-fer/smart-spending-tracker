@@ -1,36 +1,48 @@
 import json
 from api import get_accounts, get_transactions, get_balance
-
+import psycopg2
+from db import get_connection
 
 def save_accounts(access_token):
-    """Saving accounts information from account API call into a JSON"""
+    """Saving accounts information from account API call into existing postgres table
+    """
     accounts = get_accounts(access_token)
 
     if not accounts:
         print("Failed to get accounts")
         return False
-
+    conn = get_connection()
+    cursor = conn.cursor()
     try:
-        with open("accounts.json", "w") as file:
-            json.dump(accounts, file, indent=4)
-        print("Accounts saved successfully")
-        return True
-    except IOError as e:
+        conn = get_connection()
+        cursor = conn.cursor()
+        for acc in accounts:
+            cursor.execute("""
+                INSERT INTO finance_sandbox.accounts (
+                account_id, account_type, display_name,update_timestamp, currency
+                )
+                VALUES (%(account_id)s,%(account_type)s, %(display_name)s,%(update_timestamp)s, %(currency)s)
+            """, acc)
+            conn.commit()
+
+    except psycopg2.Error as e:
         print(f"Failed to save accounts: {e}")
         return False
+    finally:
+        conn.close()
 
 def get_account_ids():
     """Get list of account IDs from saved accounts file."""
+    conn = get_connection()
+    cursor = conn.cursor()
     try:
-        with open("accounts.json", "r") as file:
-            data = json.load(file)
-            return [acc["account_id"] for acc in data["results"]]
-    except FileNotFoundError:
-        print("No account file found")
-        return []
-    except KeyError:
-        print("Invalid account data")
-        return []
+        cursor.execute("SELECT account_id from finance_sandbox.accounts")
+        return [row[0] for row in cursor.fetchall()]
+    except psycopg2.Error as e:
+        print(f"Failed to save accounts: {e}")
+        return False
+    finally:
+        conn.close()
 
 def get_account_info(field=None):
     """

@@ -9,9 +9,9 @@ from db import get_connection
 
 
 load_dotenv()
-# client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
-model="claude-sonnet-4-5"
+
+model="anthropic/claude-sonnet-5-5"
 
 SYSTEM_PROMPT = """You are a personal finance analyst helping users understand their spending patterns.
 
@@ -47,28 +47,33 @@ SYSTEM_PROMPT = """You are a personal finance analyst helping users understand t
    Keep it under 200 words."""
 
 def log_api_cost(response, project="finance_sandbox"):
-    """Log LLM API call costs to database."""
-    conn = get_connection()
-    cursor = conn.cursor()
+    """Log LLM API call costs to database. Never lets logging break the app."""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
 
-    provider = response.model.split("/")[0] if "/" in response.model else "anthropic"
+        provider = response.model.split("/")[0] if "/" in response.model else "anthropic"
+        # Cost can be missing for models LiteLLM has no price for yet
+        cost = (getattr(response, "_hidden_params", None) or {}).get("response_cost") or 0
 
-    cursor.execute("""
-        INSERT INTO finance.api_costs 
-        (provider, project, model, input_tokens, output_tokens, total_tokens, cost)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
-    """, (
-        provider,
-        project,
-        response.model,
-        response.usage.prompt_tokens,
-        response.usage.completion_tokens,
-        response.usage.total_tokens,
-        response._hidden_params["response_cost"]
-    ))
+        cursor.execute("""
+            INSERT INTO finance.api_costs 
+            (provider, project, model, input_tokens, output_tokens, total_tokens, cost)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """, (
+            provider,
+            project,
+            response.model,
+            response.usage.prompt_tokens,
+            response.usage.completion_tokens,
+            response.usage.total_tokens,
+            cost
+        ))
 
-    conn.commit()
-    conn.close()
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"Cost logging skipped: {e}")
 
 def categorise_transaction(description):
     """Categorize transaction using Claude API via LiteLLM."""
@@ -147,7 +152,7 @@ Return only the JSON array, nothing else."""
     response = completion(
         model=model,
         messages=[{"role": "user", "content": prompt}],
-        max_tokens=500,
+        max_tokens=2000,
         api_key=os.getenv("ANTHROPIC_API_KEY")
     )
 

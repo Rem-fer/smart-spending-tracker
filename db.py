@@ -19,4 +19,3 @@ def get_connection():
         keepalives_count=5
     )
 
-print(get_connection())

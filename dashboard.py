@@ -1,8 +1,8 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from account_data import get_current_balances
-from auth import get_access_token
+from account_data_2 import get_current_balances
+from auth_2 import get_access_token
 from db_queries import get_spending_this_week, get_spending_this_month, get_last_transactions
 from db_queries import get_spending_by_months, get_spending_by_category, get_each_account_balance_history
 from db_queries import get_total_balance_history
@@ -38,7 +38,7 @@ def display_balance_transactions(access_token):
 
     if access_token:
         with st.spinner("Loading balances..."):
-            current_balances = get_current_balances(access_token) # current_balances = get_current_balances(access_token) # Getting current Balance with API call
+            current_balances = get_current_balances(access_token)  # Getting current Balance with API call
 
         if current_balances:
             # Total balance always visible
@@ -205,7 +205,7 @@ def display_llm_insights(time_period):
 
 # Title and get access token for API call
 st.markdown("# Personal Finance Dashboard")
-access_token = get_access_token()
+access_token = get_access_token("SANDBOX")
 
 # Sidebar settings. Control time_period for trends.
 with st.sidebar:

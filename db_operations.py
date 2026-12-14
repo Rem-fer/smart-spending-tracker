@@ -1,48 +1,11 @@
 import sqlite3
-from account_data import fetching_all_transactions, get_all_accounts_balance
+from account_data_2 import fetching_all_transactions, get_all_accounts_balance
 from llm import batch_categorise_llm
 from datetime import datetime
 from db import get_connection
 import psycopg2
 
-def create_transactions_database():
-    conn = sqlite3.connect("spending.db")
-    cursor = conn.cursor()
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS transactions (
-            transaction_id TEXT PRIMARY KEY,
-            account_id TEXT,
-            amount REAL,
-            currency TEXT,
-            description TEXT,
-            transaction_date TEXT,
-            timestamp TEXT,
-            transaction_type TEXT,
-            category TEXT,
-            merchant_name TEXT
-        )
-    ''')
-    conn.commit()
-    conn.close()
-    print("Database created successfully")
 
-def create_balances_table():
-    conn = sqlite3.connect("spending.db")
-    cursor = conn.cursor()
-    cursor.execute( ''' 
-        CREATE TABLE IF NOT EXISTS balance_history (
-            account_id TEXT NOT NULL,
-            current_balance REAL,
-            available_balance REAL,
-            overdraft_limit REAL,
-            snapshot_date TEXT NOT NULL,
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP,  -- When record was created
-            PRIMARY KEY (account_id, snapshot_date)
-        )
-    ''')
-    conn.commit()
-    conn.close()
-    print("Database created successfully")
 
 #Create api_cost table
 # conn = sqlite3.connect("spending.db")
